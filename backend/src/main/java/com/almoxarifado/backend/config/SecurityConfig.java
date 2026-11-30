@@ -78,17 +78,22 @@ public class SecurityConfig {
                                         Object id = jwt.getClaims().get("id");
                                         if (id instanceof Number numero
                                                         && usuarioRepository.findById(numero.longValue())
-                                                                        .filter(usuario -> Boolean.TRUE.equals(usuario.getAtivo()))
+                                                                        .filter(usuario -> Boolean.TRUE
+                                                                                        .equals(usuario.getAtivo()))
                                                                         .filter(usuario -> usuario.getPerfil() != null
-                                                                                        && usuario.getPerfil().equals(jwt.getClaimAsString("perfil")))
+                                                                                        && usuario.getPerfil().equals(
+                                                                                                        jwt.getClaimAsString(
+                                                                                                                        "perfil")))
                                                                         .filter(usuario -> usuario.getEmail() != null
-                                                                                        && usuario.getEmail().equals(jwt.getSubject()))
+                                                                                        && usuario.getEmail().equals(jwt
+                                                                                                        .getSubject()))
                                                                         .isPresent()) {
                                                 return OAuth2TokenValidatorResult.success();
                                         }
 
                                         return OAuth2TokenValidatorResult.failure(new OAuth2Error(
-                                                        "invalid_token", "Sessão inválida. Realize um novo login.", null));
+                                                        "invalid_token", "Sessão inválida. Realize um novo login.",
+                                                        null));
                                 }));
 
                 return decoder;
@@ -146,8 +151,12 @@ public class SecurityConfig {
                                                 "http://10.227.77.165:5500",
                                                 "http://localhost:8081",
                                                 "http://127.0.0.1:8081",
+                                                "http://localhost:8082",
+                                                "http://127.0.0.1:8082",
                                                 "https://sia-web.up.railway.app",
-                                                "https://zesty-growth-production-1db9.up.railway.app"));
+                                                "https://zesty-growth-production-1db9.up.railway.app",
+                                                "https://sia-frontend-avz2.onrender.com",
+                                                "https://sia-frontend-av2.onrender.com"));
 
                 configuration.setAllowedMethods(
                                 List.of(

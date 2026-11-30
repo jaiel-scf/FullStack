@@ -59,6 +59,104 @@ public class UsuarioController {
                 .toList();
     }
 
+    // Consulta os dados do usuário autenticado
+    @GetMapping("/me")
+    public UsuarioResponse consultarMeuPerfil(
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Number usuarioId = obterUsuarioId(jwt);
+
+        Usuario usuario = usuarioService.buscarPorId(
+                usuarioId.longValue());
+
+        return criarResponse(usuario);
+    }
+
+    // Atualiza o nome e o e-mail do usuário autenticado
+    @PutMapping("/me")
+    public UsuarioResponse atualizarMeuPerfil(
+            @RequestBody AtualizarPerfilRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Number usuarioId = obterUsuarioId(jwt);
+
+        Usuario usuario = usuarioService.atualizarPerfil(
+                usuarioId.longValue(),
+                request.getNome(),
+                request.getEmail());
+
+        return criarResponse(usuario);
+    }
+
+    // Atualiza somente o nome do usuário autenticado
+    @PutMapping("/meu-perfil")
+    public UsuarioResponse atualizarMeuNome(
+            @RequestBody AtualizarPerfilRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Number usuarioId = obterUsuarioId(jwt);
+
+        return criarResponse(usuarioService.atualizarMeuNome(
+                usuarioId.longValue(),
+                request.getNome()));
+    }
+
+    // Dados recebidos na alteração da senha do próprio usuário
+    public static class AlterarMinhaSenhaRequest {
+
+        private String senhaAtual;
+        private String novaSenha;
+
+        public String getSenhaAtual() {
+            return senhaAtual;
+        }
+
+        public void setSenhaAtual(String senhaAtual) {
+            this.senhaAtual = senhaAtual;
+        }
+
+        public String getNovaSenha() {
+            return novaSenha;
+        }
+
+        public void setNovaSenha(String novaSenha) {
+            this.novaSenha = novaSenha;
+        }
+    }
+
+    // Atualiza somente o nome do usuário autenticado
+    @PutMapping("/me")
+    public UsuarioResponse atualizarMeuPerfil1(
+            @RequestBody AtualizarPerfilRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Number usuarioId = obterUsuarioId(jwt);
+
+        return criarResponse(usuarioService.atualizarMeuNome(
+                usuarioId.longValue(),
+                request.getNome()));
+    }
+
+    // Obtém o ID do usuário autenticado pelo token
+    private Number obterUsuarioId(Jwt jwt) {
+
+        if (jwt == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Usuário não autenticado");
+        }
+
+        Number usuarioId = jwt.getClaim("id");
+
+        if (usuarioId == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Usuário inválido");
+        }
+
+        return usuarioId;
+    }
+
     // Troca a senha no primeiro acesso
     @PutMapping("/primeiro-acesso/senha")
     public void alterarSenhaPrimeiroAcesso(
@@ -85,7 +183,6 @@ public class UsuarioController {
                 request.getNovaSenha());
     }
 
-    // Edita os dados administrativos de outro usuário
     @PutMapping("/{id}")
     public UsuarioResponse editar(
             @PathVariable Long id,
@@ -105,6 +202,9 @@ public class UsuarioController {
                 request.email(), request.perfil(), request.ativo());
 
         return criarResponse(usuario);
+    }
+
+    public record EditarUsuarioRequest(String nome, String email, String perfil, Boolean ativo) {
     }
 
     // Inativa usuário
@@ -127,6 +227,20 @@ public class UsuarioController {
         }
 
         usuarioService.excluirUsuario(id);
+    }
+
+    // Executado pelo administrador após confirmar a titularidade do pedido.
+    @DeleteMapping("/{id}/dados-pessoais")
+    public void excluirDadosPessoais(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt) {
+        validarAdmin(jwt);
+        Number usuarioLogadoId = jwt.getClaim("id");
+        if (usuarioLogadoId != null && usuarioLogadoId.longValue() == id.longValue()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Você não pode excluir os dados da conta em uso");
+        }
+        usuarioService.excluirDadosPessoais(id);
     }
 
     // Confere perfil de administrador
@@ -200,11 +314,6 @@ public class UsuarioController {
         }
     }
 
-    // Dados permitidos na edição administrativa
-    public record EditarUsuarioRequest(
-            String nome, String email, String perfil, Boolean ativo) {
-    }
-
     // Dados recebidos na alteração de senha
     public static class AlterarSenhaRequest {
 
@@ -216,6 +325,29 @@ public class UsuarioController {
 
         public void setNovaSenha(String novaSenha) {
             this.novaSenha = novaSenha;
+        }
+    }
+
+    // Dados recebidos na atualização do perfil
+    public static class AtualizarPerfilRequest {
+
+        private String nome;
+        private String email;
+
+        public String getNome() {
+            return nome;
+        }
+
+        public void setNome(String nome) {
+            this.nome = nome;
+        }
+
+        public String getEmail() {
+            return email;
+        }
+
+        public void setEmail(String email) {
+            this.email = email;
         }
     }
 

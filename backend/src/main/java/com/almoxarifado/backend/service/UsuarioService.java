@@ -126,6 +126,52 @@ public class UsuarioService {
                 usuarioRepository.save(usuario);
         }
 
+        // Altera a senha do próprio usuário autenticado
+        public void alterarMinhaSenha(
+                        Long id,
+                        String senhaAtual,
+                        String novaSenha) {
+
+                Usuario usuario = usuarioRepository.findById(id)
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND,
+                                                "Usuário não encontrado"));
+
+                if (!Boolean.TRUE.equals(usuario.getAtivo())) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.FORBIDDEN,
+                                        "Usuário inativo");
+                }
+
+                // Confere a senha atual
+                if (senhaAtual == null || senhaAtual.isBlank()
+                                || usuario.getSenhaHash() == null
+                                || !passwordEncoder.matches(
+                                                senhaAtual, usuario.getSenhaHash())) {
+
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "Senha atual incorreta");
+                }
+
+                // Valida a nova senha
+                validarNovaSenha(novaSenha);
+
+                // Impede repetir a senha atual
+                if (passwordEncoder.matches(
+                                novaSenha, usuario.getSenhaHash())) {
+
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "A nova senha deve ser diferente da senha atual");
+                }
+
+                // Salva a nova senha criptografada
+                usuario.setSenhaHash(passwordEncoder.encode(novaSenha));
+
+                usuarioRepository.save(usuario);
+        }
+
         // Solicita recuperação de senha por e-mail
         public void solicitarRedefinicaoSenha(String email) {
 
@@ -307,12 +353,106 @@ public class UsuarioService {
                 return usuarioRepository.save(usuario);
         }
 
+        // Busca os dados do próprio usuário
+        public Usuario buscarPorId(Long id) {
+
+                Usuario usuario = usuarioRepository.findById(id)
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND,
+                                                "Usuário não encontrado"));
+
+                if (!Boolean.TRUE.equals(usuario.getAtivo())) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.FORBIDDEN,
+                                        "Usuário inativo");
+                }
+
+                return usuario;
+        }
+
+        // Atualiza o nome e o e-mail do próprio usuário
+        public Usuario atualizarPerfil(Long id, String nome, String email) {
+
+                Usuario usuario = usuarioRepository.findById(id)
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND,
+                                                "Usuário não encontrado"));
+
+                if (!Boolean.TRUE.equals(usuario.getAtivo())) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.FORBIDDEN,
+                                        "Usuário inativo");
+                }
+
+                if (nome == null || nome.isBlank()) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "Informe o nome");
+                }
+
+                if (email == null || email.isBlank()) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "Informe o e-mail");
+                }
+
+                String emailTratado = email.trim().toLowerCase();
+
+                Optional<Usuario> usuarioExistente = usuarioRepository.findByEmail(emailTratado);
+
+                if (usuarioExistente.isPresent()
+                                && !usuarioExistente.get().getId().equals(id)) {
+
+                        throw new ResponseStatusException(
+                                        HttpStatus.CONFLICT,
+                                        "Este e-mail já está sendo utilizado");
+                }
+
+                usuario.setNome(nome.trim());
+                usuario.setEmail(emailTratado);
+
+                return usuarioRepository.save(usuario);
+        }
+
         // Lista os usuários
         public List<Usuario> listarTodos() {
                 return usuarioRepository.findAll();
         }
 
-        // Edita os dados administrativos sem alterar senha ou primeiro acesso.
+        // Atualiza somente o nome do usuário autenticado
+        public Usuario atualizarMeuNome(Long id, String nome) {
+
+                if (nome == null || nome.trim().length() < 3 || nome.trim().length() > 120) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "Informe um nome entre 3 e 120 caracteres");
+                }
+
+                Usuario usuario = buscarPorId(id);
+
+                usuario.setNome(nome.trim());
+
+                return usuarioRepository.save(usuario);
+        }
+
+        // Anonimiza dados pessoais após solicitação de exclusão verificada.
+        // Mantém o ID para preservar a integridade do histórico operacional.
+        @Transactional
+        public void excluirDadosPessoais(Long id) {
+                List<Usuario> usuarios = usuarioRepository.bloquearUsuariosParaEdicao();
+                Usuario usuario = buscarUsuarioBloqueado(usuarios, id);
+                protegerUltimoAdministrador(usuarios, usuario, usuario.getPerfil(), false);
+
+                usuario.setAtivo(false);
+                usuario.setNome("Usuário excluído");
+                usuario.setEmail("excluido-" + id + "@conta-inativa.invalid");
+                usuario.setSenhaHash(passwordEncoder.encode(UUID.randomUUID().toString()));
+                usuario.setPrimeiroAcesso(false);
+                usuario.setTokenRedefinicao(null);
+                usuario.setTokenExpiraEm(null);
+                usuarioRepository.save(usuario);
+        }
+
         @Transactional
         public Usuario editarUsuario(Long id, Long administradorId, String nome,
                         String email, String perfil, Boolean ativo) {
@@ -376,7 +516,8 @@ public class UsuarioService {
                 if ("admin".equals(usuario.getPerfil()) && Boolean.TRUE.equals(usuario.getAtivo())
                                 && (!"admin".equals(novoPerfil) || !Boolean.TRUE.equals(novoAtivo))
                                 && usuarios.stream().noneMatch(u -> !Objects.equals(u.getId(), usuario.getId())
-                                                && "admin".equals(u.getPerfil()) && Boolean.TRUE.equals(u.getAtivo()))) {
+                                                && "admin".equals(u.getPerfil())
+                                                && Boolean.TRUE.equals(u.getAtivo()))) {
                         throw new ResponseStatusException(HttpStatus.CONFLICT,
                                         "O sistema deve manter pelo menos um administrador ativo");
                 }
