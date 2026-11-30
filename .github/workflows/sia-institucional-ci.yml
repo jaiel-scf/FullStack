@@ -24,4 +24,4 @@ jobs:
           DB_URL: jdbc:postgresql://127.0.0.1:1/isolado
           DB_USERNAME: teste
           DB_PASSWORD: teste
-          JWT_SECRET: chave-exclusiva-de-teste-sem-uso-em-producao
+          JWT_SECRET: dGVzdGUtZXhjbHVzaXZvLXNlbS11c28tZW0tcHJvZHVjYW8=
