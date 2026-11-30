@@ -32,6 +32,7 @@ public class PermissaoInstitucionalService {
 
     @Transactional
     public Vinculos atualizar(Long usuarioId, Vinculos request) {
+        if (request == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Informe os vínculos");
         if (!permissoes.bloquearUsuario(usuarioId)) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Usuário não encontrado");
         List<Long> e=validarIds(request.estoques());
         List<Long> d=validarIds(request.departamentos());
@@ -54,12 +55,12 @@ public class PermissaoInstitucionalService {
     }
 
     public void exigirEstoque(Long usuarioId, Long estoqueId) {
-        if(!consultarAcessos(usuarioId).estoques().contains(estoqueId))
+        if(estoqueId == null || !consultarAcessos(usuarioId).estoques().contains(estoqueId))
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Sem acesso ao estoque");
     }
 
     public void exigirDepartamento(Long usuarioId, Long departamentoId) {
-        if(!consultarAcessos(usuarioId).departamentos().contains(departamentoId))
+        if(departamentoId == null || !consultarAcessos(usuarioId).departamentos().contains(departamentoId))
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Sem acesso ao departamento");
     }
 
