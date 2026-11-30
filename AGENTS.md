@@ -1,7 +1,7 @@
 # AGENTS.md — SIA FullStack
 
 ## 1. Contexto e escopo
-Leia PRD.md antes de trabalhar. A evolução acadêmica aprovada é RF11: edição administrativa de usuários. Chat, múltiplos estoques e inventário físico estão fora do escopo. Preserve funcionalidades existentes.
+Leia PRD.md antes de trabalhar. A evolução acadêmica aprovada é RF11: edição administrativa de usuários. Na branch institucional, aplica-se também o escopo aprovado em PRD.md, seção 11. Chat e inventário físico permanecem fora do escopo. Preserve funcionalidades existentes.
 
 ## 2. Tecnologias e arquitetura
 - Backend: Java 21, Spring Boot 4.1.1, Maven Wrapper, Spring Security/JWT, JPA e PostgreSQL.
@@ -42,7 +42,7 @@ Na raiz do projeto:
 git status --short --branch
 git diff
 git diff --check
-git pull --ff-only origin desenvolvimento-ia
+git pull --ff-only origin feature/sia-institucional
 ```
 
 No backend, com Java 21 e ambiente de teste isolado configurado:
@@ -70,6 +70,6 @@ Repita a verificação sintática para scripts alterados. Ela não substitui lin
 - Relacione testes aos critérios de aceitação do PRD.
 - Verifique promoção, rebaixamento, inativação, reativação, validações, autorização e regressões.
 - Registre comandos, resultados, limitações e verificações manuais ainda necessárias.
-- Trabalhe na branch desenvolvimento-ia. Não inclua backend/uploads/, segredos ou artefatos gerados indevidamente nos commits.
+- Trabalhe na branch feature/sia-institucional. Não inclua backend/uploads/, segredos ou artefatos gerados indevidamente nos commits.
 - Não faça merge na main nem deploy sem aprovação específica.
 - Informe arquivos alterados, decisões, riscos e próximos passos. Nunca declare testes executados sem evidência.
