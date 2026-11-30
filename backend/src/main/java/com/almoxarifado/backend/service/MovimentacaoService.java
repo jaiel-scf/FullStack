@@ -112,6 +112,9 @@ public class MovimentacaoService {
         }
 
         permissoes.exigirEstoque(movimentacao.getUsuarioId(), movimentacao.getEstoqueId());
+        produtoRepository.buscarPorIdComBloqueio(movimentacao.getProdutoId())
+            .filter(p -> Boolean.TRUE.equals(p.getAtivo()))
+            .orElseThrow(() -> new RuntimeException("Produto inativo ou inexistente"));
         var produto = saldos.bloquearSaldo(movimentacao.getProdutoId(), movimentacao.getEstoqueId())
                 .filter(s -> s.isAtivo())
                 .orElseThrow(() -> new RuntimeException("Produto não vinculado ao estoque ativo"));
@@ -348,6 +351,9 @@ public class MovimentacaoService {
         ordenados.sort(java.util.Comparator.comparing(RequisicaoItem::getProdutoId).thenComparing(RequisicaoItem::getEstoqueId));
         List<com.almoxarifado.backend.model.ProdutoEstoque> bloqueados = new ArrayList<>();
         for (RequisicaoItem item : ordenados) {
+            produtoRepository.buscarPorIdComBloqueio(item.getProdutoId())
+                .filter(p -> Boolean.TRUE.equals(p.getAtivo()))
+                .orElseThrow(() -> new RuntimeException("Produto inativo ou inexistente"));
             var saldo = saldos.bloquearSaldo(item.getProdutoId(),item.getEstoqueId())
                 .filter(s -> s.isAtivo())
                 .orElseThrow(() -> new RuntimeException("Vínculo de estoque inválido"));
