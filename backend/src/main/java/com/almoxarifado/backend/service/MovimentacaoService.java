@@ -25,10 +25,8 @@ import com.almoxarifado.backend.repository.ProdutoRepository;
 @Service
 public class MovimentacaoService {
 
-    @org.springframework.beans.factory.annotation.Autowired
-    private com.almoxarifado.backend.repository.ProdutoEstoqueRepository saldos;
-    @org.springframework.beans.factory.annotation.Autowired
-    private PermissaoInstitucionalService permissoes;
+    private final com.almoxarifado.backend.repository.ProdutoEstoqueRepository saldos;
+    private final PermissaoInstitucionalService permissoes;
 
     private final MovimentacaoRepository movimentacaoRepository;
     private final ProdutoRepository produtoRepository;
@@ -37,7 +35,11 @@ public class MovimentacaoService {
     public MovimentacaoService(
             MovimentacaoRepository movimentacaoRepository,
             ProdutoRepository produtoRepository,
-            RequisicaoItemRepository requisicaoItemRepository) {
+            RequisicaoItemRepository requisicaoItemRepository,
+            com.almoxarifado.backend.repository.ProdutoEstoqueRepository saldos,
+            PermissaoInstitucionalService permissoes) {
+        this.saldos = saldos;
+        this.permissoes = permissoes;
 
         this.movimentacaoRepository = movimentacaoRepository;
         this.produtoRepository = produtoRepository;
@@ -105,7 +107,7 @@ public class MovimentacaoService {
     @Transactional
     public Movimentacao registrar(Movimentacao movimentacao) {
 
-        if (movimentacao.getProdutoId() == null) {
+        if (movimentacao.getProdutoId() == null || movimentacao.getEstoqueId() == null) {
             throw new RuntimeException("Produto não informado");
         }
 
@@ -341,7 +343,7 @@ public class MovimentacaoService {
     private void autorizarRequisicao(Movimentacao requisicao) {
         List<RequisicaoItem> itens = itensDaRequisicao(requisicao,
                 requisicaoItemRepository.findByRequisicaoId(requisicao.getId()));
-        if (itens.isEmpty()) throw new RuntimeException("Requisicao sem materiais");
+        if (itens.isEmpty() || itens.stream().anyMatch(i -> i.getEstoqueId() == null)) throw new RuntimeException("Requisição sem materiais classificados por estoque");
         List<RequisicaoItem> ordenados = new ArrayList<>(itens);
         ordenados.sort(java.util.Comparator.comparing(RequisicaoItem::getProdutoId).thenComparing(RequisicaoItem::getEstoqueId));
         List<com.almoxarifado.backend.model.ProdutoEstoque> bloqueados = new ArrayList<>();
