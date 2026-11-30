@@ -12,7 +12,14 @@ import java.util.List;
 @RequestMapping("/departamentos")
 public class DepartamentoController {
     private final DepartamentoService service;
-    public DepartamentoController(DepartamentoService service){ this.service=service; }
+    private final com.almoxarifado.backend.service.PermissaoInstitucionalService permissoes;
+    public DepartamentoController(DepartamentoService service, com.almoxarifado.backend.service.PermissaoInstitucionalService permissoes){ this.service=service; this.permissoes=permissoes; }
+    @GetMapping("/acessiveis")
+    public List<Departamento> acessiveis(@AuthenticationPrincipal Jwt jwt){
+        if(jwt==null || !(jwt.getClaims().get("id") instanceof Number id)) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Sessão inválida");
+        var ids=permissoes.consultarAcessos(id.longValue()).departamentos();
+        return service.listar().stream().filter(e->e.isAtivo() && ids.contains(e.getId())).toList();
+    }
     public record CadastroRequest(String nome){}
     @GetMapping("/listar")
     public List<Departamento> listar(@AuthenticationPrincipal Jwt jwt){ validarAdmin(jwt); return service.listar(); }
