@@ -34,6 +34,7 @@ public class ProdutoEstoqueService {
         produtos.findAllById(registros.stream().map(ProdutoEstoque::getProdutoId).toList())
             .forEach(p->catalogo.put(p.getId(),p));
         return registros.stream().map(s->montar(s,catalogo.get(s.getProdutoId())))
+            .filter(i -> !somenteSaldo || i.ativo())
             .sorted(Comparator.comparing(Item::nome,String.CASE_INSENSITIVE_ORDER)).toList();
     }
 
