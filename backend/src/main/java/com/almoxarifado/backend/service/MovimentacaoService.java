@@ -25,6 +25,11 @@ import com.almoxarifado.backend.repository.ProdutoRepository;
 @Service
 public class MovimentacaoService {
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.almoxarifado.backend.repository.ProdutoEstoqueRepository saldos;
+    @org.springframework.beans.factory.annotation.Autowired
+    private PermissaoInstitucionalService permissoes;
+
     private final MovimentacaoRepository movimentacaoRepository;
     private final ProdutoRepository produtoRepository;
     private final RequisicaoItemRepository requisicaoItemRepository;
@@ -66,12 +71,12 @@ public class MovimentacaoService {
             throw new IllegalArgumentException("Informe pelo menos um produto.");
         }
 
-        Set<Long> ids = new HashSet<>();
+        Set<String> ids = new HashSet<>();
         for (Movimentacao entrada : entradas) {
             if (entrada == null || entrada.getProdutoId() == null) {
                 throw new IllegalArgumentException("Todos os itens devem possuir um produto.");
             }
-            if (!ids.add(entrada.getProdutoId())) {
+            if (entrada.getEstoqueId() == null || !ids.add(entrada.getProdutoId()+":"+entrada.getEstoqueId())) {
                 throw new IllegalArgumentException("Existem produtos repetidos na lista.");
             }
             if (entrada.getQuantidade() == null || entrada.getQuantidade() <= 0) {
@@ -84,7 +89,7 @@ public class MovimentacaoService {
         }
 
         List<Movimentacao> ordenadas = new ArrayList<>(entradas);
-        ordenadas.sort((a, b) -> a.getProdutoId().compareTo(b.getProdutoId()));
+        ordenadas.sort(java.util.Comparator.comparing(Movimentacao::getProdutoId).thenComparing(Movimentacao::getEstoqueId));
 
         List<Movimentacao> registradas = new ArrayList<>();
         for (Movimentacao entrada : ordenadas) {
@@ -104,9 +109,10 @@ public class MovimentacaoService {
             throw new RuntimeException("Produto não informado");
         }
 
-        Produto produto = produtoRepository
-                .buscarPorIdComBloqueio(movimentacao.getProdutoId())
-                .orElseThrow(() -> new RuntimeException("Produto não encontrado"));
+        permissoes.exigirEstoque(movimentacao.getUsuarioId(), movimentacao.getEstoqueId());
+        var produto = saldos.bloquearSaldo(movimentacao.getProdutoId(), movimentacao.getEstoqueId())
+                .filter(s -> s.isAtivo())
+                .orElseThrow(() -> new RuntimeException("Produto não vinculado ao estoque ativo"));
 
         if (movimentacao.getQuantidade() == null
                 || movimentacao.getQuantidade() <= 0) {
@@ -133,7 +139,7 @@ public class MovimentacaoService {
 
             custoEntrada = custoEntrada.setScale(4, RoundingMode.HALF_UP);
 
-            if (custoEntrada.precision() > 14) {
+            if (custoEntrada.signum() <= 0 || custoEntrada.precision() > 14) {
                 throw new RuntimeException(
                         "O custo unitário informado é muito alto");
             }
@@ -210,7 +216,7 @@ public class MovimentacaoService {
 
         movimentacao.setDataMovimentacao(new Date());
 
-        produtoRepository.save(produto);
+        saldos.save(produto);
 
         return movimentacaoRepository.save(movimentacao);
     }
@@ -222,12 +228,14 @@ public class MovimentacaoService {
         RequisicaoItem legado = new RequisicaoItem();
         legado.setRequisicaoId(requisicao.getId());
         legado.setProdutoId(requisicao.getProdutoId());
+        legado.setEstoqueId(requisicao.getEstoqueId());
         legado.setQuantidade(requisicao.getQuantidade());
         return List.of(legado);
     }
 
     @Transactional
     public Movimentacao criarRequisicao(Movimentacao requisicao) {
+        permissoes.exigirDepartamento(requisicao.getUsuarioId(), requisicao.getDepartamentoId());
         List<RequisicaoItem> itens = requisicao.getItens();
         if (itens == null || itens.isEmpty()) {
             if (requisicao.getProdutoId() == null || requisicao.getQuantidade() == null) {
@@ -235,16 +243,18 @@ public class MovimentacaoService {
             }
             RequisicaoItem unico = new RequisicaoItem();
             unico.setProdutoId(requisicao.getProdutoId());
+            unico.setEstoqueId(requisicao.getEstoqueId());
             unico.setQuantidade(requisicao.getQuantidade());
             itens = List.of(unico);
         }
-        Set<Long> ids = new HashSet<>();
+        Set<String> ids = new HashSet<>();
         for (RequisicaoItem item : itens) {
             if (item == null || item.getProdutoId() == null || item.getQuantidade() == null
-                    || item.getQuantidade() <= 0 || !ids.add(item.getProdutoId())) {
+                    || item.getQuantidade() <= 0 || item.getEstoqueId() == null || !ids.add(item.getProdutoId()+":"+item.getEstoqueId())) {
                 throw new RuntimeException("Itens invalidos ou materiais repetidos");
             }
-            if (!produtoRepository.existsById(item.getProdutoId())) {
+            permissoes.exigirEstoque(requisicao.getUsuarioId(), item.getEstoqueId());
+            if (saldos.findById(new com.almoxarifado.backend.model.ProdutoEstoqueId(item.getProdutoId(),item.getEstoqueId())).filter(s -> s.isAtivo()).isEmpty()) {
                 throw new RuntimeException("Produto nao encontrado: " + item.getProdutoId());
             }
         }
@@ -254,6 +264,7 @@ public class MovimentacaoService {
         // Mantem o primeiro item nas colunas legadas para compatibilidade
         // com integracoes existentes e possiveis restricoes NOT NULL.
         requisicao.setProdutoId(itens.get(0).getProdutoId());
+        requisicao.setEstoqueId(itens.get(0).getEstoqueId());
         requisicao.setQuantidade(itens.get(0).getQuantidade());
         requisicao.setTipo("REQUISICAO");
         requisicao.setCodigo(gerarCodigoRequisicao());
@@ -267,6 +278,7 @@ public class MovimentacaoService {
             RequisicaoItem novo = new RequisicaoItem();
             novo.setRequisicaoId(salva.getId());
             novo.setProdutoId(item.getProdutoId());
+            novo.setEstoqueId(item.getEstoqueId());
             novo.setQuantidade(item.getQuantidade());
             gravados.add(novo);
         }
@@ -331,21 +343,20 @@ public class MovimentacaoService {
                 requisicaoItemRepository.findByRequisicaoId(requisicao.getId()));
         if (itens.isEmpty()) throw new RuntimeException("Requisicao sem materiais");
         List<RequisicaoItem> ordenados = new ArrayList<>(itens);
-        ordenados.sort((a, b) -> a.getProdutoId().compareTo(b.getProdutoId()));
-        List<Produto> bloqueados = new ArrayList<>();
+        ordenados.sort(java.util.Comparator.comparing(RequisicaoItem::getProdutoId).thenComparing(RequisicaoItem::getEstoqueId));
+        List<com.almoxarifado.backend.model.ProdutoEstoque> bloqueados = new ArrayList<>();
         for (RequisicaoItem item : ordenados) {
-            Produto produto = produtoRepository.buscarPorIdComBloqueio(item.getProdutoId())
-                    .orElseThrow(() -> new RuntimeException("Produto nao encontrado: " + item.getProdutoId()));
-            if (produto.getQuantidade() == null || produto.getQuantidade() < item.getQuantidade()) {
-                throw new RuntimeException("Estoque insuficiente para " + produto.getNome());
-            }
-            bloqueados.add(produto);
+            var saldo = saldos.bloquearSaldo(item.getProdutoId(),item.getEstoqueId())
+                .filter(s -> s.isAtivo())
+                .orElseThrow(() -> new RuntimeException("Vínculo de estoque inválido"));
+            if (saldo.getQuantidade() < item.getQuantidade()) throw new RuntimeException("Estoque insuficiente");
+            bloqueados.add(saldo);
         }
-        for (int i = 0; i < ordenados.size(); i++) {
-            Produto produto = bloqueados.get(i);
-            produto.setQuantidade(produto.getQuantidade() - ordenados.get(i).getQuantidade());
+        for (int i=0;i<ordenados.size();i++) {
+            var saldo=bloqueados.get(i);
+            saldo.setQuantidade(saldo.getQuantidade()-ordenados.get(i).getQuantidade());
         }
-        produtoRepository.saveAll(bloqueados);
+        saldos.saveAll(bloqueados);
     }
 
     // Gera código automático da requisição
