@@ -1,0 +1,2 @@
+-- Aplicar somente após a base institucional e a classificação dos itens legados.
+ALTER TABLE public.requisicao_itens DROP CONSTRAINT requisicao_itens_requisicao_id_produto_id_key, ALTER COLUMN estoque_id SET NOT NULL, ADD CONSTRAINT requisicao_item_estoque_unico UNIQUE (requisicao_id, produto_id, estoque_id), ADD CONSTRAINT requisicao_item_produto_estoque_fk FOREIGN KEY (produto_id, estoque_id) REFERENCES public.produto_estoques(produto_id, estoque_id);
