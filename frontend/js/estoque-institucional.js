@@ -1,0 +1,13 @@
+(() => {
+const $=id=>document.getElementById(id), token=sessionStorage.getItem("token");
+if(!token){location.replace("login.html");return;}
+if(!["localhost","127.0.0.1"].includes(location.hostname)){$("mensagem").textContent="Disponível somente no ambiente local de desenvolvimento.";return;}
+$("botaoSair").onclick=()=>sessionStorage.clear();
+let dados=[],versao=0;
+const moeda=v=>v==null?"—":Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+async function api(path){const r=await fetch(API_URL+path,{headers:{Authorization:"Bearer "+token}});if(r.status===401){sessionStorage.clear();location.replace("login.html");}if(!r.ok)throw Error("Falha na consulta (HTTP "+r.status+")");return r.json();}
+function render(){const q=$("busca").value.trim().toLocaleLowerCase("pt-BR");const itens=dados.filter(p=>[p.nome,p.codigo].some(v=>String(v??"").toLocaleLowerCase("pt-BR").includes(q)));$("linhas").replaceChildren();for(const p of itens){const tr=document.createElement("tr");tr.className="border-b border-slate-200";for(const v of [p.nome,p.codigo,p.unidadeMedida,p.quantidade,p.estoqueMinimo,moeda(p.custoMedio),moeda(p.custoMedio==null?null:p.custoMedio*p.quantidade),p.localizacao,p.ativo===false?"Inativo":p.quantidade<=p.estoqueMinimo?"Crítico":p.quantidade<=p.estoqueMinimo*1.5?"Baixo":"Normal"]){const td=document.createElement("td");td.className="py-3 pr-3";td.textContent=v??"—";tr.append(td);}$("linhas").append(tr);}$("total").textContent=itens.length;$("valor").textContent=moeda(itens.reduce((s,p)=>s+(p.custoMedio??0)*p.quantidade,0));$("vazio").textContent=itens.length?"":"Nenhum produto encontrado.";}
+async function carregar(){const n=++versao,id=$("estoque").value,modo=$("modo").value;dados=[];render();$("mensagem").textContent="";$("titulo").textContent=(modo==="saldo"?"Estoque":"Produtos")+" — "+($("estoque").selectedOptions[0]?.textContent??"");if(!id)return;try{const itens=await api("/estoques/"+encodeURIComponent(id)+"/"+modo);if(n!==versao)return;dados=itens;render();}catch(e){if(n===versao)$("mensagem").textContent=e.message;}}
+$("estoque").onchange=carregar;$("modo").onchange=carregar;$("busca").oninput=render;
+(async()=>{try{const estoques=await api("/estoques/acessiveis");estoques.forEach(e=>$("estoque").add(new Option(e.nome,e.id)));const params=new URLSearchParams(location.search);if(estoques.some(e=>String(e.id)===params.get("estoque")))$("estoque").value=params.get("estoque");if(params.get("modo")==="produtos")$("modo").value="produtos";if(!estoques.length){$("mensagem").textContent="Nenhum estoque autorizado. Procure a administração.";return;}await carregar();}catch(e){$("mensagem").textContent=e.message;}})();
+})();
