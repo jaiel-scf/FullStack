@@ -16,11 +16,13 @@ public class ProdutoService {
 
     private final ProdutoRepository produtoRepository;
     private final ImagemService imagemService;
+    private final com.almoxarifado.backend.repository.RequisicaoItemRepository requisicoes;
     private final com.almoxarifado.backend.repository.ProdutoEstoqueRepository saldos;
 
     public ProdutoService(
             ProdutoRepository produtoRepository,
-            ImagemService imagemService, com.almoxarifado.backend.repository.ProdutoEstoqueRepository saldos) {
+            ImagemService imagemService, com.almoxarifado.backend.repository.ProdutoEstoqueRepository saldos, com.almoxarifado.backend.repository.RequisicaoItemRepository requisicoes) {
+        this.requisicoes = requisicoes;
         this.saldos = saldos;
         this.produtoRepository = produtoRepository;
         this.imagemService = imagemService;
@@ -122,6 +124,8 @@ public class ProdutoService {
             .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND,"Produto não encontrado"));
         if (saldos.existsByProdutoIdAndQuantidadeGreaterThan(id,0L) || (produto.getQuantidade()!=null && produto.getQuantidade()>0))
             throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"Produto possui saldo em estoque");
+        if (requisicoes.contarPendentes(id)>0)
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"Produto possui requisições pendentes");
         produto.setAtivo(false);
         return produtoRepository.save(produto);
     }
