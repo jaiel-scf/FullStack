@@ -73,6 +73,7 @@ public class MovimentacaoService {
             throw new IllegalArgumentException("Informe pelo menos um produto.");
         }
 
+        if (entradas.size() > 200) throw new IllegalArgumentException("Limite de 200 itens por entrada.");
         Set<String> ids = new HashSet<>();
         for (Movimentacao entrada : entradas) {
             if (entrada == null || entrada.getProdutoId() == null) {
@@ -219,6 +220,12 @@ public class MovimentacaoService {
             throw new RuntimeException("Tipo de movimentação inválido");
         }
 
+        movimentacao.setId(null);
+        movimentacao.setCodigo(null);
+        movimentacao.setStatus(null);
+        movimentacao.setDepartamentoId(null);
+        movimentacao.setItens(null);
+        movimentacao.setDataAtualizada(null);
         movimentacao.setDataMovimentacao(new Date());
 
         saldos.save(produto);
