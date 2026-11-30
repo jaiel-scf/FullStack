@@ -11,6 +11,7 @@ import java.util.Optional;
 public interface ProdutoEstoqueRepository extends JpaRepository<ProdutoEstoque,ProdutoEstoqueId> {
     List<ProdutoEstoque> findByEstoqueId(Long estoqueId);
     List<ProdutoEstoque> findByEstoqueIdAndAtivoTrueAndQuantidadeGreaterThan(Long estoqueId,Long quantidade);
+    boolean existsByProdutoIdAndQuantidadeGreaterThan(Long produtoId,Long quantidade);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from ProdutoEstoque p where p.produtoId=:produtoId and p.estoqueId=:estoqueId")
     Optional<ProdutoEstoque> bloquearSaldo(@Param("produtoId") Long produtoId,@Param("estoqueId") Long estoqueId);
