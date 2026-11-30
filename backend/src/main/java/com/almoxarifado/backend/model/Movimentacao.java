@@ -177,4 +177,13 @@ public class Movimentacao {
     public void setValorUnitario(BigDecimal valorUnitario) {
         this.valorUnitario = valorUnitario;
     }
+    @Column(name="estoque_id")
+    private Long estoqueId;
+    public Long getEstoqueId(){return estoqueId;}
+    public void setEstoqueId(Long id){this.estoqueId=id;}
+
+    @Column(name="departamento_id")
+    private Long departamentoId;
+    public Long getDepartamentoId(){return departamentoId;}
+    public void setDepartamentoId(Long id){this.departamentoId=id;}
 }
