@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Administração | SIA</title>
+
+    <link rel="icon" type="image/svg+xml" href="assets/icons/blocksAzul.svg">
+
+    <!-- JavaScript das preferências -->
+    <script src="js/preferencias.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <!-- CSS do sistema -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        body {
+            font-family: Inter, "Segoe UI", sans-serif;
+            background: #f4f7fc;
+            min-height: 100vh;
+            overflow-y: scroll;
+            scrollbar-gutter: stable;
+        }
+
+        .sidebar {
+            background: #101b35;
+        }
+
+        .sidebar-link {
+            transition: all .2s ease;
+        }
+
+        .sidebar-link:hover {
+            background: rgba(255, 255, 255, .09);
+            transform: translateX(3px);
+        }
+
+        .sidebar-link.active {
+            background: linear-gradient(110deg, #2563eb, #3b82f6);
+            color: white;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, .25);
+        }
+
+        .main-background {
+            background: #f4f7fc;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid #e7edf5;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(15, 23, 42, .035);
+        }
+
+        .input-modern {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #dbe3ee;
+            border-radius: 10px;
+            outline: none;
+            background: white;
+            color: #1e293b;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .input-modern:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, .10);
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: 10px;
+            background: #2563eb;
+            color: white;
+            font-weight: 600;
+            transition: background .2s, transform .2s;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-danger {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 20px;
+            border-radius: 10px;
+            background: #dc2626;
+            color: white;
+            font-weight: 600;
+            transition: background .2s;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        .modal-card {
+            animation: aparecerModal .2s ease-out;
+        }
+
+        @keyframes aparecerModal {
+            from {
+                opacity: 0;
+                transform: translateY(12px) scale(.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @media (max-width: 767px) {
+            .sidebar {
+                width: 76px;
+                padding: 16px 10px;
+            }
+
+            .sidebar .brand-text,
+            .sidebar .menu-text,
+            .sidebar .sidebar-footer-text {
+                display: none;
+            }
+
+            .sidebar-link {
+                justify-content: center;
+                padding: 12px;
+            }
+
+            .conteudo-principal {
+                padding: 24px 18px;
+            }
+        }
+    </style>
+</head>
+
+<body class="main-background min-h-screen">
+
+    <div class="min-h-screen flex">
+
+        <!-- MENU LATERAL -->
+        <aside class="sidebar w-72 min-h-screen p-6 flex flex-col shrink-0">
+
+            <div class="flex items-center gap-3 mb-12 px-1">
+
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
+                    style="background: linear-gradient(135deg, #2563eb, #38bdf8);">
+
+                    <img src="assets/icons/blocks.svg" alt="SIA" class="w-7 h-7 brightness-0 invert">
+
+                </div>
+
+                <div class="brand-text">
+                    <h1 class="text-xl font-bold text-white tracking-wide">
+                        SIA
+                    </h1>
+
+                    <p class="text-xs text-slate-400">
+                        Sistema de Almoxarifado
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="mb-4 px-3 brand-text">
+                <p class="text-[10px] font-bold uppercase tracking-[2px] text-slate-500">
+                    Menu principal
+                </p>
+            </div>
+
+            <nav class="space-y-2">
+
+                <a href="./estoque.html"
+                    class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-xl font-semibold text-slate-300">
+
+                    <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-white/15">
+                        <img src="assets/icons/package (1).svg" alt="" class="w-5 h-5 brightness-0 invert">
+                    </span>
+
+                    <span class="menu-text">Estoque</span>
+                </a>
+
+                <a href="./entrada.html" id="menuEntrada"
+                    class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-xl font-semibold text-slate-300">
+
+                    <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-emerald-500/15">
+                        <img src="assets/icons/package-plus.svg" alt="" class="w-5 h-5 brightness-0 invert">
+                    </span>
+
+                    <span class="menu-text">Entrada</span>
+                </a>
+
+                <a href="./requisicoes.html"
+                    class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-xl font-semibold text-slate-300">
+
+                    <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-orange-500/15">
+                        <img src="assets/icons/clipboard-list.svg" alt="" class="w-5 h-5 brightness-0 invert">
+                    </span>
+
+                    <span class="menu-text">Requisições</span>
+                </a>
+
+                <a href="./usuarios.html"
+                    class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-xl font-semibold">
+
+                    <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-violet-500/15">
+                        <img src="assets/icons/user-plus.svg" alt="" class="w-5 h-5 brightness-0 invert">
+                    </span>
+
+                    <span class="menu-text">Usuários</span>
+                </a>
+
+            </nav>
+
+            <div class="mt-auto pt-6 border-t border-white/10">
+
+                <a href="login.html" id="botaoSair"
+                    class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-xl text-slate-300 hover:!bg-red-500/10 hover:!text-red-400">
+
+                    <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-red-500/15">
+                        <img src="assets/icons/log-out.svg" alt="" class="w-5 h-5 brightness-0 invert">
+                    </span>
+
+                    <span class="menu-text font-medium">Sair do sistema</span>
+                </a>
+
+                <p class="sidebar-footer-text text-[10px] text-slate-500 mt-6 text-center">
+                    SIA • Sistema de Almoxarifado
+                </p>
+
+            </div>
+
+        </aside>
+
+<main class="flex-1 min-w-0 p-5 md:p-10">
+<header class="mb-8"><p class="text-sm text-slate-500">Gestão institucional</p><h1 class="text-3xl font-bold">Administração</h1></header>
+<div id="mensagem" role="status" class="mb-4"></div>
+<section class="panel p-6 mb-6"><h2 class="text-xl font-bold mb-4">Estoques e departamentos</h2>
+<form id="cadastro" class="flex flex-wrap gap-3 mb-5"><select id="tipo" class="input-modern max-w-52"><option value="estoques">Estoques</option><option value="departamentos">Departamentos</option></select><input id="nome" class="input-modern max-w-80" required maxlength="120" placeholder="Nome"><button class="btn-primary">Salvar</button><button type="button" id="cancelar">Cancelar edição</button></form><div id="registros"></div></section>
+<section class="panel p-6 mb-6"><h2 class="text-xl font-bold mb-4">Grupos de produtos</h2><form id="grupoForm" class="flex flex-wrap gap-3 mb-4"><select id="estoqueGrupo" class="input-modern max-w-52" required></select><input id="nomeGrupo" class="input-modern max-w-80" required maxlength="120" placeholder="Nome do grupo"><button class="btn-primary">Salvar grupo</button><button type="button" id="cancelarGrupo">Cancelar edição</button></form><div id="grupos"></div></section>
+<section class="panel p-6"><h2 class="text-xl font-bold mb-4">Permissões de usuários</h2><select id="usuario" class="input-modern mb-4" aria-label="Usuário"></select><form id="permissoes"><div class="grid md:grid-cols-2 gap-6"><fieldset><legend class="font-bold">Estoques</legend><div id="vinculosEstoques"></div></fieldset><fieldset><legend class="font-bold">Departamentos</legend><div id="vinculosDepartamentos"></div></fieldset></div><button id="salvarPermissoes" class="btn-primary mt-5" disabled>Salvar permissões</button></form></section>
+</main></div><script src="js/config.js"></script><script src="js/administracao.js"></script></body></html>
