@@ -22,4 +22,8 @@ public class RequisicaoItem {
     public void setProdutoId(Long produtoId) { this.produtoId = produtoId; }
     public Long getQuantidade() { return quantidade; }
     public void setQuantidade(Long quantidade) { this.quantidade = quantidade; }
+    @Column(name="estoque_id")
+    private Long estoqueId;
+    public Long getEstoqueId(){return estoqueId;}
+    public void setEstoqueId(Long id){this.estoqueId=id;}
 }
