@@ -264,6 +264,11 @@ public class MovimentacaoService {
             }
         }
 
+        for (Long produtoId : itens.stream().map(RequisicaoItem::getProdutoId).distinct().sorted().toList()) {
+            produtoRepository.buscarPorIdComBloqueio(produtoId)
+                .filter(p -> Boolean.TRUE.equals(p.getAtivo()))
+                .orElseThrow(() -> new RuntimeException("Produto inativo ou inexistente"));
+        }
         Date agora = new Date();
         requisicao.setId(null);
         // Mantem o primeiro item nas colunas legadas para compatibilidade
