@@ -16,10 +16,12 @@ public class ProdutoService {
 
     private final ProdutoRepository produtoRepository;
     private final ImagemService imagemService;
+    private final com.almoxarifado.backend.repository.ProdutoEstoqueRepository saldos;
 
     public ProdutoService(
             ProdutoRepository produtoRepository,
-            ImagemService imagemService) {
+            ImagemService imagemService, com.almoxarifado.backend.repository.ProdutoEstoqueRepository saldos) {
+        this.saldos = saldos;
         this.produtoRepository = produtoRepository;
         this.imagemService = imagemService;
     }
@@ -114,19 +116,13 @@ public class ProdutoService {
                 .orElseThrow(() -> new RuntimeException("Produto não encontrado."));
     }
 
-    // Inativa um produto
+    @org.springframework.transaction.annotation.Transactional
     public Produto inativar(Long id) {
-        throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT, "Inativação global indisponível até a validação dos saldos por estoque");
-    }
-
-    /* Inativação legada desabilitada.
-    public Produto inativarLegado(Long id) {
-
-        Produto produto = buscarProduto(id);
-
+        Produto produto = produtoRepository.buscarPorIdComBloqueio(id)
+            .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND,"Produto não encontrado"));
+        if (saldos.existsByProdutoIdAndQuantidadeGreaterThan(id,0L) || (produto.getQuantidade()!=null && produto.getQuantidade()>0))
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"Produto possui saldo em estoque");
         produto.setAtivo(false);
-
         return produtoRepository.save(produto);
     }
-    */
 }
