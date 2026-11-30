@@ -83,7 +83,7 @@ As regras RN07 a RN10 e o comportamento detalhado de RN02/RN03 são critérios p
 - Banco: PostgreSQL; comunicação via API REST e autenticação JWT.
 - Preservar a arquitetura existente e a integração com o SIA-Mobile.
 - Desenvolver e testar em ambiente isolado da produção, sem utilizar dados pessoais reais ou expor credenciais.
-- Não incluir chat, categorias/múltiplos estoques ou inventário físico nesta entrega.
+- A restrição de múltiplos estoques aplica-se somente à entrega acadêmica original; a evolução institucional segue a seção 11.
 
 ## 9. Pendências de definição e verificação
 
@@ -99,3 +99,17 @@ As regras RN07 a RN10 e o comportamento detalhado de RN02/RN03 são critérios p
 - IBM — https://www.ibm.com/br-pt/think/topics/prompt-engineering
 - OpenAI — https://openai.com/pt-BR/index/harness-engineering/
 - OWASP — https://genai.owasp.org/resource/securing-agentic-applications-v2/
+
+## 11. Evolução institucional aprovada
+
+Branch: `feature/sia-institucional`. Banco DEV separado, sem dados reais. Não realizar merge ou deploy de produção.
+
+- Estoques iniciais: Construção, Escritório e Limpeza; cadastro administrativo de novos estoques.
+- Catálogo central de produtos, saldo, custo médio, mínimo, grupo e localização por estoque. Estoque exibe saldo positivo; Produtos inclui saldo zero. Preservar histórico e preferir inativação.
+- Departamentos e vínculos N:N de usuários com departamentos e estoques; autorização no backend, administrador com acesso administrativo global.
+- Requisições centralizadas com departamento autorizado, entradas e devoluções vinculadas às saídas, operações atômicas.
+- Fornecedores e notas fiscais centralizadas: manual, XML, PDF textual e captura móvel com enquadramento, OCR e revisão. Código de barras identifica chave fiscal ou produto. Uma nota pode distribuir itens e quantidades entre estoques.
+- Não lançar nota incompleta ou divergente; validar identificação fiscal, fornecedor, destinatário, itens, quantidades, valores, totais, anexos, duplicidade e permissões. Rascunhos não alteram saldo.
+- Dashboard, relatórios e integração Web/Mobile mantendo identidade visual.
+- Fases: 1 banco e permissões; 2 produtos e movimentações; 3 fornecedores e notas; 4 interfaces e relatórios; 5 testes integrados. SEFAZ direta, chat e integração contábil ficam fora desta entrega.
+- Critérios: isolamento de saldos e acessos, rejeição de operações não autorizadas, atomicidade, ausência de regressões e testes em DEV. A apresentação não autoriza publicação em produção.
