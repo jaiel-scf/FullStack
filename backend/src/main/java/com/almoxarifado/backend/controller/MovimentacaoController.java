@@ -33,7 +33,8 @@ public class MovimentacaoController {
 
     // Lista todas as movimentações
     @GetMapping("/listar")
-    public List<Movimentacao> listarTodos() {
+    public List<Movimentacao> listarTodos(@AuthenticationPrincipal Jwt jwt) {
+        validarAdmin(jwt);
 
         return movimentacaoService.listarTodos();
     }
@@ -41,8 +42,12 @@ public class MovimentacaoController {
     // Registra entrada ou saída normal
     @PostMapping("/registrar")
     public Movimentacao registrar(
-            @RequestBody Movimentacao movimentacao) {
-
+            @RequestBody Movimentacao movimentacao, @AuthenticationPrincipal Jwt jwt) {
+        validarAdmin(jwt);
+        Number usuarioId = jwt.getClaim("id");
+        if (usuarioId == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuário não identificado");
+        movimentacao.setId(null);
+        movimentacao.setUsuarioId(usuarioId.longValue());
         return movimentacaoService.registrar(movimentacao);
     }
 
