@@ -72,7 +72,7 @@ public class UsuarioController {
         return criarResponse(usuario);
     }
 
-    // Atualiza o nome e o e-mail do usuário autenticado
+    // Atualiza somente o nome do usuário autenticado
     @PutMapping("/me")
     public UsuarioResponse atualizarMeuPerfil(
             @RequestBody AtualizarPerfilRequest request,
@@ -80,10 +80,7 @@ public class UsuarioController {
 
         Number usuarioId = obterUsuarioId(jwt);
 
-        Usuario usuario = usuarioService.atualizarPerfil(
-                usuarioId.longValue(),
-                request.getNome(),
-                request.getEmail());
+        Usuario usuario = usuarioService.atualizarMeuNome(usuarioId.longValue(), request.getNome());
 
         return criarResponse(usuario);
     }
@@ -124,17 +121,11 @@ public class UsuarioController {
         }
     }
 
-    // Atualiza somente o nome do usuário autenticado
-    @PutMapping("/me")
-    public UsuarioResponse atualizarMeuPerfil1(
-            @RequestBody AtualizarPerfilRequest request,
+    @PutMapping("/me/senha")
+    public void alterarMinhaSenha(@RequestBody AlterarMinhaSenhaRequest request,
             @AuthenticationPrincipal Jwt jwt) {
-
-        Number usuarioId = obterUsuarioId(jwt);
-
-        return criarResponse(usuarioService.atualizarMeuNome(
-                usuarioId.longValue(),
-                request.getNome()));
+        usuarioService.alterarMinhaSenha(obterUsuarioId(jwt).longValue(),
+                request.getSenhaAtual(), request.getNovaSenha());
     }
 
     // Obtém o ID do usuário autenticado pelo token
