@@ -16,7 +16,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.almoxarifado.backend.model.Movimentacao;
-import com.almoxarifado.backend.model.Produto;
+import com.almoxarifado.backend.model.ProdutoEstoque;
+import com.almoxarifado.backend.repository.ProdutoEstoqueRepository;
+import java.math.BigDecimal;
 import com.almoxarifado.backend.model.RequisicaoItem;
 import com.almoxarifado.backend.repository.MovimentacaoRepository;
 import com.almoxarifado.backend.repository.ProdutoRepository;
@@ -34,12 +36,15 @@ class MovimentacaoServiceTest {
     @Mock
     private RequisicaoItemRepository requisicaoItemRepository;
 
+    @Mock private ProdutoEstoqueRepository saldos;
+    @Mock private PermissaoInstitucionalService permissoes;
+
     @InjectMocks
     private MovimentacaoService movimentacaoService;
 
     private Movimentacao requisicao;
-    private Produto produtoA;
-    private Produto produtoB;
+    private ProdutoEstoque produtoA;
+    private ProdutoEstoque produtoB;
 
     @BeforeEach
     void prepararDados() {
@@ -48,14 +53,14 @@ class MovimentacaoServiceTest {
         requisicao.setTipo("REQUISICAO");
         requisicao.setStatus("AGUARDANDO");
 
-        produtoA = new Produto();
-        produtoA.setId(10L);
-        produtoA.setNome("Material A");
+        produtoA = new ProdutoEstoque();
+        produtoA.setProdutoId(10L);
+        produtoA.setEstoqueId(1L);
         produtoA.setQuantidade(20L);
 
-        produtoB = new Produto();
-        produtoB.setId(20L);
-        produtoB.setNome("Material B");
+        produtoB = new ProdutoEstoque();
+        produtoB.setProdutoId(10L);
+        produtoB.setEstoqueId(2L);
         produtoB.setQuantidade(15L);
     }
 
@@ -63,7 +68,8 @@ class MovimentacaoServiceTest {
             Long produtoId, Long quantidade) {
 
         RequisicaoItem item = new RequisicaoItem();
-        item.setProdutoId(produtoId);
+        item.setProdutoId(10L);
+        item.setEstoqueId(produtoId == 10L ? 1L : 2L);
         item.setQuantidade(quantidade);
         return item;
     }
@@ -82,10 +88,10 @@ class MovimentacaoServiceTest {
     void deveAutorizarTodosOsProdutosQuandoHaEstoque() {
         prepararRepositorios();
 
-        when(produtoRepository.buscarPorIdComBloqueio(10L))
+        when(saldos.bloquearSaldo(10L, 1L))
                 .thenReturn(Optional.of(produtoA));
 
-        when(produtoRepository.buscarPorIdComBloqueio(20L))
+        when(saldos.bloquearSaldo(10L, 2L))
                 .thenReturn(Optional.of(produtoB));
 
         when(movimentacaoRepository.save(any(Movimentacao.class)))
@@ -97,7 +103,7 @@ class MovimentacaoServiceTest {
         assertEquals(15L, produtoA.getQuantidade());
         assertEquals(12L, produtoB.getQuantidade());
 
-        verify(produtoRepository).saveAll(any());
+        verify(saldos).saveAll(any());
     }
 
     @Test
@@ -106,10 +112,10 @@ class MovimentacaoServiceTest {
 
         produtoB.setQuantidade(1L);
 
-        when(produtoRepository.buscarPorIdComBloqueio(10L))
+        when(saldos.bloquearSaldo(10L, 1L))
                 .thenReturn(Optional.of(produtoA));
 
-        when(produtoRepository.buscarPorIdComBloqueio(20L))
+        when(saldos.bloquearSaldo(10L, 2L))
                 .thenReturn(Optional.of(produtoB));
 
         RuntimeException erro = assertThrows(
@@ -123,7 +129,7 @@ class MovimentacaoServiceTest {
         assertEquals(1L, produtoB.getQuantidade());
         assertEquals("AGUARDANDO", requisicao.getStatus());
 
-        verify(produtoRepository, never()).saveAll(any());
+        verify(saldos, never()).saveAll(any());
         verify(movimentacaoRepository, never()).save(any());
     }
 
@@ -140,9 +146,29 @@ class MovimentacaoServiceTest {
                         1L, "AUTORIZADO"));
 
         verifyNoInteractions(
+                saldos,
                 produtoRepository,
                 requisicaoItemRepository);
 
         verify(movimentacaoRepository, never()).save(any());
+    }
+    @Test
+    void entradaDeveAtualizarSomenteEstoqueSelecionado() {
+        produtoA.setCustoMedio(new BigDecimal("10.0000"));
+        Movimentacao entrada = new Movimentacao();
+        entrada.setProdutoId(10L);
+        entrada.setEstoqueId(1L);
+        entrada.setUsuarioId(7L);
+        entrada.setTipo("ENTRADA");
+        entrada.setQuantidade(10L);
+        entrada.setValorUnitario(new BigDecimal("16.0000"));
+        when(saldos.bloquearSaldo(10L,1L)).thenReturn(Optional.of(produtoA));
+        when(movimentacaoRepository.save(any())).thenAnswer(i -> i.getArgument(0));
+        movimentacaoService.registrar(entrada);
+        assertEquals(30L,produtoA.getQuantidade());
+        assertEquals(new BigDecimal("12.0000"),produtoA.getCustoMedio());
+        assertEquals(15L,produtoB.getQuantidade());
+        verify(permissoes).exigirEstoque(7L,1L);
+        verify(saldos,never()).bloquearSaldo(10L,2L);
     }
 }
