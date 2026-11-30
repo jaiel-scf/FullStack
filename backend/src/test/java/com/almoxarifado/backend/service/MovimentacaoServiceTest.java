@@ -75,6 +75,7 @@ class MovimentacaoServiceTest {
     }
 
     private void prepararRepositorios() {
+        when(produtoRepository.buscarPorIdComBloqueio(10L)).thenReturn(Optional.of(new com.almoxarifado.backend.model.Produto()));
         when(movimentacaoRepository.buscarPorIdComBloqueio(1L))
                 .thenReturn(Optional.of(requisicao));
 
@@ -162,6 +163,7 @@ class MovimentacaoServiceTest {
         entrada.setTipo("ENTRADA");
         entrada.setQuantidade(10L);
         entrada.setValorUnitario(new BigDecimal("16.0000"));
+        when(produtoRepository.buscarPorIdComBloqueio(10L)).thenReturn(Optional.of(new com.almoxarifado.backend.model.Produto()));
         when(saldos.bloquearSaldo(10L,1L)).thenReturn(Optional.of(produtoA));
         when(movimentacaoRepository.save(any())).thenAnswer(i -> i.getArgument(0));
         movimentacaoService.registrar(entrada);
