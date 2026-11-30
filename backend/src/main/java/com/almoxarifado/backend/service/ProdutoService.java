@@ -34,6 +34,10 @@ public class ProdutoService {
 
     // Salva um produto
     public Produto salvar(Produto produto) {
+        produto.setId(null);
+        produto.setQuantidade(0L);
+        produto.setCustoMedio(null);
+        produto.setImagemCaminho(null);
 
         if (produto.getNome() != null) {
             produto.setNome(produto.getNome().trim().toUpperCase(java.util.Locale.forLanguageTag("pt-BR")));
@@ -112,6 +116,11 @@ public class ProdutoService {
 
     // Inativa um produto
     public Produto inativar(Long id) {
+        throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT, "Inativação global indisponível até a validação dos saldos por estoque");
+    }
+
+    /* Inativação legada desabilitada.
+    public Produto inativarLegado(Long id) {
 
         Produto produto = buscarProduto(id);
 
@@ -119,4 +128,5 @@ public class ProdutoService {
 
         return produtoRepository.save(produto);
     }
+    */
 }
