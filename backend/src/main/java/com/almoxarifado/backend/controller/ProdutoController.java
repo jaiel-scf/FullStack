@@ -31,10 +31,16 @@ public class ProdutoController {
 
     private final ProdutoService produtoService;
     private final ImagemService imagemService;
+    private final com.almoxarifado.backend.repository.ProdutoEstoqueRepository saldos;
+    private final com.almoxarifado.backend.service.PermissaoInstitucionalService permissoes;
 
     public ProdutoController(
             ProdutoService produtoService,
-            ImagemService imagemService) {
+            ImagemService imagemService,
+            com.almoxarifado.backend.repository.ProdutoEstoqueRepository saldos,
+            com.almoxarifado.backend.service.PermissaoInstitucionalService permissoes) {
+        this.saldos = saldos;
+        this.permissoes = permissoes;
         this.produtoService = produtoService;
         this.imagemService = imagemService;
     }
@@ -89,7 +95,10 @@ public class ProdutoController {
 
     @GetMapping("/{id}/imagem")
     public ResponseEntity<byte[]> buscarImagem(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
-        verificarAdmin(jwt);
+        if (jwt == null || !(jwt.getClaims().get("id") instanceof Number usuarioId))
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sessão inválida");
+        if (!"admin".equals(jwt.getClaimAsString("perfil")) && permissoes.consultarAcessos(usuarioId.longValue()).estoques().stream().noneMatch(e -> saldos.findById(new com.almoxarifado.backend.model.ProdutoEstoqueId(id,e)).filter(s -> s.isAtivo()).isPresent()))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Sem acesso ao produto");
 
         Produto produto = produtoService.buscaPorId(id)
                 .orElseThrow(() -> new ResponseStatusException(
