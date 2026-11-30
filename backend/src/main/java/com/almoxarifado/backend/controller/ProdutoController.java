@@ -40,7 +40,8 @@ public class ProdutoController {
     }
 
     @GetMapping("/listar")
-    public List<Produto> listaProdutos() {
+    public List<Produto> listaProdutos(@AuthenticationPrincipal Jwt jwt) {
+        verificarAdmin(jwt);
         return produtoService.listarTodos();
     }
 
@@ -87,7 +88,8 @@ public class ProdutoController {
     }
 
     @GetMapping("/{id}/imagem")
-    public ResponseEntity<byte[]> buscarImagem(@PathVariable Long id) {
+    public ResponseEntity<byte[]> buscarImagem(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
+        verificarAdmin(jwt);
 
         Produto produto = produtoService.buscaPorId(id)
                 .orElseThrow(() -> new ResponseStatusException(
