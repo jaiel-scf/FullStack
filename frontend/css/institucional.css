@@ -39,3 +39,9 @@ html.tema-escuro .sia-admin .sia-table th{background:#23364d;color:#cbd5e1}
 .sia-admin .sia-table td{vertical-align:middle}
 .sia-admin dialog:not([open]){display:none!important}
 .sia-admin dialog[open]{max-height:90vh;overflow:auto}
+
+.sia-institucional dialog{position:fixed;inset:0;margin:auto;max-height:90vh;overflow:auto;padding-top:48px!important}
+.sia-institucional .sia-modal-fechar{position:absolute;top:10px;right:12px;width:32px;height:32px;display:grid;place-items:center;border-radius:8px;font-size:26px;line-height:1;color:var(--sia-muted);background:transparent;border:0;cursor:pointer}
+.sia-institucional .sia-modal-fechar:hover{background:#94a3b826;color:var(--sia-ink)}
+.sia-institucional .sia-modal-fechar:focus-visible{outline:2px solid var(--sia-accent)}
+.sia-institucional dialog::backdrop{background:#10243b88;backdrop-filter:blur(2px)}
