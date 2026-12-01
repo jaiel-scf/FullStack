@@ -1,0 +1,33 @@
+.sia-institucional{--sia-ink:#172b43;--sia-muted:#64748b;--sia-line:#dce5ef;--sia-surface:#fff;--sia-accent:#1768d5;--sia-bg:#f3f7fb}
+.sia-institucional .sidebar{background:#10243b!important;padding:20px 16px!important;position:sticky;top:0;height:100vh;overflow-y:auto;align-self:flex-start}
+.sia-institucional .sidebar nav{display:grid;gap:5px;font-size:14px}
+.sia-institucional .sidebar nav .sidebar-link,.sia-institucional .sidebar nav summary{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:8px;font-weight:500;color:#c4d3e4;transform:none}
+.sia-institucional .sidebar nav .sidebar-link.active{background:#214b76!important;color:#fff!important;box-shadow:inset 3px 0 #65c8ef!important}
+.sia-institucional .sidebar nav summary{list-style:none;cursor:pointer}
+.sia-institucional .sidebar nav summary::-webkit-details-marker{display:none}
+.sia-institucional .sidebar nav summary:hover{background:#ffffff0d}
+.sia-institucional .sia-subnav{margin:4px 0 8px 20px;padding-left:9px;border-left:1px solid #ffffff25}
+.sia-institucional .sia-subnav .sidebar-link{font-size:13px;padding:8px 10px}
+.sia-institucional .sia-icon{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sia-institucional .sia-chevron{margin-left:auto;width:15px;transition:transform .2s}
+.sia-institucional details[open]>summary .sia-chevron{transform:rotate(90deg)}
+.sia-admin{color:var(--sia-ink);background:var(--sia-bg);padding:28px 32px!important}
+.sia-admin .panel{border:1px solid var(--sia-line);border-radius:12px;background:var(--sia-surface);box-shadow:0 3px 12px #10243b08}
+.sia-admin .sia-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.sia-admin .sia-search{max-width:300px}
+.sia-admin .sia-table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}
+.sia-admin .sia-table th{background:#eaf1f8;color:#52677e;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.sia-admin .sia-table td,.sia-admin .sia-table th{padding:14px 16px;border-bottom:1px solid var(--sia-line)}
+.sia-admin .sia-table td:last-child,.sia-admin .sia-table th:last-child{text-align:right}
+.sia-admin .sia-status{font-size:12px;color:#18765e;background:#e3f5ee;padding:4px 9px;border-radius:6px}
+.sia-admin .sia-status.inativo{color:#64748b;background:#e2e8f0}
+.sia-admin .sia-edit{color:var(--sia-accent);font-weight:600;padding:6px 10px;border:1px solid var(--sia-line);border-radius:7px}
+.sia-admin .sia-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:16px;color:var(--sia-muted);font-size:13px}
+.sia-admin dialog{margin:auto;width:min(440px,92vw);padding:24px;border:1px solid var(--sia-line);border-radius:14px;background:var(--sia-surface);color:var(--sia-ink)}
+.sia-admin dialog::backdrop{background:#10243b80}
+.sia-admin dialog form{display:grid;gap:16px}
+.sia-admin .btn-primary{background:var(--sia-accent);padding:10px 16px;border-radius:8px}
+.sia-admin [hidden]{display:none!important}
+.sia-admin #mensagem:not(:empty){padding:12px;border:1px solid #b9d3ed;border-radius:8px}
+@media(max-width:767px){.sia-institucional .sidebar{position:static;height:auto;width:100%!important;max-height:none}.sia-institucional .sidebar .brand-text{display:block}.sia-admin{padding:20px!important}.sia-admin .sia-table td,.sia-admin .sia-table th{padding:10px 8px}}
+html.dark .sia-institucional,.dark .sia-institucional,.sia-institucional.dark{--sia-ink:#e2e8f0;--sia-muted:#a5b4c7;--sia-line:#334155;--sia-surface:#17283e;--sia-bg:#101c2d;--sia-accent:#60a5fa}
