@@ -31,3 +31,11 @@
 .sia-admin #mensagem:not(:empty){padding:12px;border:1px solid #b9d3ed;border-radius:8px}
 @media(max-width:767px){.sia-institucional .sidebar{position:static;height:auto;width:100%!important;max-height:none}.sia-institucional .sidebar .brand-text{display:block}.sia-admin{padding:20px!important}.sia-admin .sia-table td,.sia-admin .sia-table th{padding:10px 8px}}
 html.dark .sia-institucional,.dark .sia-institucional,.sia-institucional.dark{--sia-ink:#e2e8f0;--sia-muted:#a5b4c7;--sia-line:#334155;--sia-surface:#17283e;--sia-bg:#101c2d;--sia-accent:#60a5fa}
+
+html.tema-escuro .sia-institucional{--sia-ink:#e2e8f0;--sia-muted:#a5b4c7;--sia-line:#334155;--sia-surface:#17283e;--sia-bg:#101c2d;--sia-accent:#60a5fa}
+html.tema-escuro .sia-admin .sia-table th{background:#23364d;color:#cbd5e1}
+.sia-institucional [hidden]{display:none!important}
+.sia-admin .sia-edit:disabled{opacity:.45;cursor:not-allowed}
+.sia-admin .sia-table td{vertical-align:middle}
+.sia-admin dialog:not([open]){display:none!important}
+.sia-admin dialog[open]{max-height:90vh;overflow:auto}
